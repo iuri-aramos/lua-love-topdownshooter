@@ -18,7 +18,8 @@ WIDTH = 0
 HEIGHT = 0
 
 PLAYER = {
-  SPEED = 180
+  SPEED = 180,
+  ROTATION = 0.01
 }
 function love.resize(w, h)
   WIDTH, HEIGHT = w, h
@@ -37,6 +38,7 @@ end
 
 function love.update(dt)
   local directionX, directionY = 0, 0
+
   if love.keyboard.isDown("d") then directionX = directionX + 1 end
   if love.keyboard.isDown("a") then directionX = directionX - 1 end
   if love.keyboard.isDown("s") then directionY = directionY + 1 end
@@ -48,6 +50,9 @@ function love.update(dt)
     PLAYER.x = PLAYER.x + (directionX / len) * PLAYER.SPEED * dt
     PLAYER.y = PLAYER.y + (directionY / len) * PLAYER.SPEED * dt
   end
+
+  -- update player angle
+  PLAYER.ROTATION = PlayerMouseAngle(PLAYER.x, PLAYER.y)
 end
 
 function love.draw()
@@ -59,7 +64,14 @@ function love.draw()
   love.graphics.draw(SPRITES.background, 0, 0, 0, sx, sy)
 
   -- draw player
-  love.graphics.draw(SPRITES.player, PLAYER.x, PLAYER.y, 0)
+  love.graphics.draw(SPRITES.player, PLAYER.x, PLAYER.y, PLAYER.ROTATION, nil, nil, SPRITES.player:getWidth()/2, SPRITES.player:getHeight() /2)
+end
+
+function PlayerMouseAngle(playerX, playerY)
+  local mx, my = love.mouse.getPosition()
+  local dx = mx - playerX
+  local dy = my - playerY
+  return math.atan2(dy, dx)
 end
 
 function love.keypressed(key)
