@@ -21,8 +21,21 @@ PLAYER = {
   SPEED = 180,
   ROTATION = 0.01
 }
+
+ZOMBIES = {}
+
 function love.resize(w, h)
   WIDTH, HEIGHT = w, h
+end
+
+function love.keypressed(key)
+  if key == "escape" then
+    love.event.quit()
+  end
+
+  if key == "space" then
+    table.insert(ZOMBIES, SpawnZombie())
+  end
 end
 
 function love.load()
@@ -32,8 +45,11 @@ function love.load()
 
   SPRITES.player = love.graphics.newImage("/assets//images/player.png")
 
+  SPRITES.zombie = love.graphics.newImage("/assets/images/zombie.png")
+
   PLAYER.x = WIDTH / 2
   PLAYER.y = HEIGHT / 2
+
 end
 
 function love.update(dt)
@@ -65,6 +81,12 @@ function love.draw()
 
   -- draw player
   love.graphics.draw(SPRITES.player, PLAYER.x, PLAYER.y, PLAYER.ROTATION, nil, nil, SPRITES.player:getWidth()/2, SPRITES.player:getHeight() /2)
+
+  -- draw zombie
+  for index, zombie in pairs(ZOMBIES) do
+
+    love.graphics.draw(SPRITES.zombie, zombie.x, zombie.y, ZombiePlayerAngle(PLAYER.x, PLAYER.y, zombie.x, zombie.y), nil, nil, SPRITES.zombie:getWidth()/2, SPRITES.zombie:getHeight() /2)
+  end
 end
 
 function PlayerMouseAngle(playerX, playerY)
@@ -74,8 +96,18 @@ function PlayerMouseAngle(playerX, playerY)
   return math.atan2(dy, dx)
 end
 
-function love.keypressed(key)
-  if key == "escape" then
-    love.event.quit()
-  end
+function ZombiePlayerAngle(playerX, playerY, enemyX, enemyY)
+  local dx = enemyX - playerX
+  local dy = enemyY - playerY
+  return math.atan2(dy, dx) + math.pi
+end
+
+function SpawnZombie()
+  local zombie = {}
+
+  zombie.x = math.random(0, WIDTH)
+  zombie.y = math.random(0, HEIGHT)
+  zombie.speed = 100
+
+  return zombie
 end
