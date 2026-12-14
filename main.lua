@@ -49,7 +49,6 @@ function love.load()
 
   PLAYER.x = WIDTH / 2
   PLAYER.y = HEIGHT / 2
-
 end
 
 function love.update(dt)
@@ -86,12 +85,18 @@ function love.draw()
   love.graphics.draw(SPRITES.background, 0, 0, 0, sx, sy)
 
   -- draw player
-  love.graphics.draw(SPRITES.player, PLAYER.x, PLAYER.y, PLAYER.ROTATION, nil, nil, SPRITES.player:getWidth()/2, SPRITES.player:getHeight() /2)
+  love.graphics.draw(SPRITES.player, PLAYER.x, PLAYER.y, PLAYER.ROTATION, nil, nil, SPRITES.player:getWidth() / 2,
+    SPRITES.player:getHeight() / 2)
 
   -- draw zombie
   for index, zombie in pairs(ZOMBIES) do
+    love.graphics.draw(SPRITES.zombie, zombie.x, zombie.y, ZombiePlayerAngle(PLAYER.x, PLAYER.y, zombie.x, zombie.y), nil,
+      nil, SPRITES.zombie:getWidth() / 2, SPRITES.zombie:getHeight() / 2)
 
-    love.graphics.draw(SPRITES.zombie, zombie.x, zombie.y, ZombiePlayerAngle(PLAYER.x, PLAYER.y, zombie.x, zombie.y), nil, nil, SPRITES.zombie:getWidth()/2, SPRITES.zombie:getHeight() /2)
+    -- colission between the zombie and the player
+    if DistanceBetween(zombie.x, zombie.y, PLAYER.x, PLAYER.y) < 30 then
+      ZOMBIES = {}
+    end
   end
 end
 
@@ -116,4 +121,8 @@ function SpawnZombie()
   zombie.speed = 140
 
   return zombie
+end
+
+function DistanceBetween(x1, y1, x2, y2)
+  return math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
 end
