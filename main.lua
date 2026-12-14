@@ -18,7 +18,7 @@ WIDTH = 0
 HEIGHT = 0
 
 PLAYER = {
-  SPEED = 180,
+  SPEED = 190,
   ROTATION = 0.01
 }
 
@@ -69,6 +69,12 @@ function love.update(dt)
 
   -- update player angle
   PLAYER.ROTATION = PlayerMouseAngle(PLAYER.x, PLAYER.y)
+
+  -- zombie following player
+  for _, zombie in ipairs(ZOMBIES) do
+    zombie.x = zombie.x + math.cos(ZombiePlayerAngle(PLAYER.x, PLAYER.y, zombie.x, zombie.y)) * zombie.speed * dt
+    zombie.y = zombie.y + math.sin(ZombiePlayerAngle(PLAYER.x, PLAYER.y, zombie.x, zombie.y)) * zombie.speed * dt
+  end
 end
 
 function love.draw()
@@ -107,7 +113,7 @@ function SpawnZombie()
 
   zombie.x = math.random(0, WIDTH)
   zombie.y = math.random(0, HEIGHT)
-  zombie.speed = 100
+  zombie.speed = 140
 
   return zombie
 end
