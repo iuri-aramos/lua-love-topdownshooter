@@ -24,6 +24,8 @@ PLAYER = {
 
 ZOMBIES = {}
 
+BULLETS = {}
+
 function love.resize(w, h)
   WIDTH, HEIGHT = w, h
 end
@@ -38,6 +40,14 @@ function love.keypressed(key)
   end
 end
 
+function love.mousepressed(x, y, button)
+  if button == 1 then
+    table.insert(BULLETS, ShotBullet(PLAYER))
+    print("Bullet added")
+    print(#BULLETS)
+  end
+end
+
 function love.load()
   WIDTH, HEIGHT = love.graphics.getDimensions()
 
@@ -46,6 +56,8 @@ function love.load()
   SPRITES.player = love.graphics.newImage("/assets//images/player.png")
 
   SPRITES.zombie = love.graphics.newImage("/assets/images/zombie.png")
+
+  SPRITES.bullet = love.graphics.newImage("/assets/images/bullet.png")
 
   PLAYER.x = WIDTH / 2
   PLAYER.y = HEIGHT / 2
@@ -74,6 +86,14 @@ function love.update(dt)
     zombie.x = zombie.x + math.cos(ZombiePlayerAngle(PLAYER.x, PLAYER.y, zombie.x, zombie.y)) * zombie.speed * dt
     zombie.y = zombie.y + math.sin(ZombiePlayerAngle(PLAYER.x, PLAYER.y, zombie.x, zombie.y)) * zombie.speed * dt
   end
+
+  -- zombie following player
+  for index, bullet in ipairs(BULLETS) do
+    bullet.x = bullet.x + math.cos(bullet.direction) * bullet.speed * dt
+    bullet.y = bullet.y + math.sin(bullet.direction) * bullet.speed * dt
+
+    CheckCollisionLimitWindow(index, bullet)
+  end
 end
 
 function love.draw()
@@ -97,6 +117,11 @@ function love.draw()
     if DistanceBetween(zombie.x, zombie.y, PLAYER.x, PLAYER.y) < 30 then
       ZOMBIES = {}
     end
+  end
+
+  -- draw bullet
+  for index, bullet in pairs(BULLETS) do
+    love.graphics.draw(SPRITES.bullet, bullet.x, bullet.y, bullet.direction)
   end
 end
 
@@ -125,4 +150,28 @@ end
 
 function DistanceBetween(x1, y1, x2, y2)
   return math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2)
+end
+
+function ShotBullet(player)
+  local bullet = {}
+
+  bullet.x = player.x
+  bullet.y = player.y
+  bullet.direction = PlayerMouseAngle(player.x, player.y)
+  bullet.speed = 500
+
+  return bullet
+end
+
+function CheckCollisionLimitWindow(index, bullet)
+  if bullet.x < 0 or bullet.x > WIDTH then
+    table.remove(BULLETS, index)
+    print("bullet removed because the x limit")
+    print(#BULLETS)
+  end
+  if bullet.y < 0 or bullet.y > HEIGHT then
+    table.remove(BULLETS, index)
+    print("bullet removed because the y limit")
+    print(#BULLETS)
+  end
 end
