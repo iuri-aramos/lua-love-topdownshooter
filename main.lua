@@ -43,8 +43,6 @@ end
 function love.mousepressed(x, y, button)
   if button == 1 then
     table.insert(BULLETS, ShotBullet(PLAYER))
-    print("Bullet added")
-    print(#BULLETS)
   end
 end
 
@@ -121,7 +119,7 @@ function love.draw()
 
   -- draw bullet
   for index, bullet in pairs(BULLETS) do
-    love.graphics.draw(SPRITES.bullet, bullet.x, bullet.y, bullet.direction)
+    love.graphics.draw(SPRITES.bullet, bullet.x, bullet.y, bullet.direction, 0.5, nil, SPRITES.bullet:getWidth()/2, SPRITES.bullet:getHeight()/2)
   end
 end
 
@@ -166,12 +164,8 @@ end
 function CheckCollisionLimitWindow(index, bullet)
   if bullet.x < 0 or bullet.x > WIDTH then
     table.remove(BULLETS, index)
-    print("bullet removed because the x limit")
-    print(#BULLETS)
   end
   if bullet.y < 0 or bullet.y > HEIGHT then
     table.remove(BULLETS, index)
-    print("bullet removed because the y limit")
-    print(#BULLETS)
   end
 end
