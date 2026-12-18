@@ -13,18 +13,19 @@
 
 -- Y - HEIGHT
 
-SPRITES = {}
 WIDTH = 0
 HEIGHT = 0
+
+SPRITES = {}
+
+ZOMBIES = {}
+
+BULLETS = {}
 
 PLAYER = {
   SPEED = 190,
   ROTATION = 0.01
 }
-
-ZOMBIES = {}
-
-BULLETS = {}
 
 function love.resize(w, h)
   WIDTH, HEIGHT = w, h
@@ -92,6 +93,29 @@ function love.update(dt)
 
     CheckCollisionLimitWindow(index, bullet)
   end
+
+  --check bullet colission with zombie
+  for i, zombie in ipairs(ZOMBIES) do
+    for j, bullet in ipairs(BULLETS) do
+      if DistanceBetween(zombie.x, zombie.y, bullet.x, bullet.y) < 20 then
+        ZOMBIES[i].dead = true
+        BULLETS[j].destroyed = true
+      end
+    end
+  end
+
+  --destroy elements based on the status
+  for i = #ZOMBIES, 1, -1 do
+    if ZOMBIES[i].dead == true then
+      table.remove(ZOMBIES, i)
+    end
+  end
+
+  for i = #BULLETS, 1, -1 do
+    if BULLETS[i].destroyed == true then
+      table.remove(BULLETS, i)
+    end
+  end
 end
 
 function love.draw()
@@ -118,8 +142,9 @@ function love.draw()
   end
 
   -- draw bullet
-  for index, bullet in pairs(BULLETS) do
-    love.graphics.draw(SPRITES.bullet, bullet.x, bullet.y, bullet.direction, 0.5, nil, SPRITES.bullet:getWidth()/2, SPRITES.bullet:getHeight()/2)
+  for _, bullet in pairs(BULLETS) do
+    love.graphics.draw(SPRITES.bullet, bullet.x, bullet.y, bullet.direction, 0.5, nil, SPRITES.bullet:getWidth() / 2,
+      SPRITES.bullet:getHeight() / 2)
   end
 end
 
@@ -142,6 +167,7 @@ function SpawnZombie()
   zombie.x = math.random(0, WIDTH)
   zombie.y = math.random(0, HEIGHT)
   zombie.speed = 140
+  zombie.dead = false
 
   return zombie
 end
@@ -157,6 +183,7 @@ function ShotBullet(player)
   bullet.y = player.y
   bullet.direction = PlayerMouseAngle(player.x, player.y)
   bullet.speed = 500
+  bullet.destroyed = false
 
   return bullet
 end
