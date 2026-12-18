@@ -1,5 +1,5 @@
 --0| 10  20  30
-----------------------------------------> X - WIDTH
+----------------------------------------> X - WIDTH 960
 --|
 --| 10
 --|
@@ -11,7 +11,7 @@
 --|
 --\/
 
--- Y - HEIGHT
+-- Y - HEIGHT - 540
 
 WIDTH = 0
 HEIGHT = 0
@@ -164,11 +164,32 @@ end
 function SpawnZombie()
   local zombie = {}
 
-  zombie.x = math.random(0, WIDTH)
-  zombie.y = math.random(0, HEIGHT)
+  zombie.x = 0
+  zombie.y = 0
   zombie.speed = 140
   zombie.dead = false
 
+  local side = math.random(1, 4)
+
+  -- left
+  if side == 1 then
+    zombie.x = -30
+    zombie.y = math.random(0, HEIGHT)
+  -- top
+  elseif side == 2 then
+    zombie.x = math.random(0, WIDTH)
+    zombie.y = -30
+  -- right
+  elseif side == 3 then
+    zombie.x = WIDTH + 30
+    zombie.y = math.random(0, HEIGHT)
+    -- bottom
+  elseif side == 4 then
+    zombie.x = math.random(0, WIDTH)
+    zombie.y = math.random(HEIGHT, HEIGHT + 30)
+  end
+  print("Side: " .. side)
+  print("Zombie spawnou: " .. zombie.x .. " - " .. zombie.y)
   return zombie
 end
 
